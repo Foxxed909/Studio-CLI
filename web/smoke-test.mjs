@@ -39,7 +39,12 @@ assert.equal(manifest.display, "standalone", "PWA must install in standalone mod
 assert.equal(manifest.orientation, "any", "PWA must support portrait and landscape");
 assert.ok(manifest.icons?.some((icon) => icon.purpose === "maskable" && icon.type === "image/png"), "PWA must provide a PNG maskable Android icon");
 assert.match(index, /viewport-fit=cover/, "Stage must opt into iPhone/Android safe areas");
-assert.ok(index.lastIndexOf("/stage-polish.css") > index.lastIndexOf("</style>"),
+// The preview builder embeds a separate HTML document in a script later on.
+const stageHead = index.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i)?.[1];
+assert.ok(stageHead, "Stage must have a document head");
+const coreEnd = stageHead.lastIndexOf("</style>");
+const polishLink = stageHead.search(/<link\b[^>]*\bhref=["']\/stage-polish\.css["'][^>]*>/i);
+assert.ok(coreEnd >= 0 && polishLink > coreEnd,
   "polish stylesheet must load after core Stage styles");
 assert.match(polish, /safe-area-inset-bottom/, "mobile layout must respect safe-area insets");
 assert.match(polish, /pointer:coarse/, "mobile layout must adapt to touch input");
